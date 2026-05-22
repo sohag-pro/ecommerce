@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+  profile.html
+  ----------------------------------------------------------------
+  Shows the current user's email + an editable profile form.
+  Guard: redirects to login.html if no currentUser.
+  Reads:  localStorage.currentUser
+  Writes: localStorage.currentUser (on form save), clears on logout
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile — Gadgetly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div id="nav-slot"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Profile</h1>
+    <p class="mt-1 text-slate-500" id="profile-subtitle">Manage how you appear on Gadgetly.</p>
+
+    <div id="profile-shell" class="mt-8"></div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <!-- Save toast -->
+  <div id="toast" class="fixed bottom-6 right-6 hidden translate-y-2 opacity-0 transition-all duration-200 z-50">
+    <div class="bg-slate-900 text-white text-sm rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">
+      <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span>Saved</span>
+    </div>
+  </div>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/layout.js"></script>
+
+  <script>
+    function renderProfile() {
+      // Guard: must be logged in.
+      if (!requireAuth()) return;
+      const user = getCurrentUser();
+      const recentOrders = getOrdersForUser(user.email).slice(0, 3);
+
+      document.getElementById('profile-shell').innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-6 items-start">
+
+          <!-- LEFT: identity card -->
+          <aside class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6 text-center">
+            <span class="mx-auto inline-flex items-center justify-center w-20 h-20 rounded-full bg-indigo-100 text-indigo-700 text-2xl font-semibold">
+              ${(user.email[0] || '?').toUpperCase()}
+            </span>
+            <p class="mt-4 font-semibold text-slate-900 break-all">${user.name || user.email}</p>
+            <p class="mt-0.5 text-sm text-slate-500 break-all">${user.email}</p>
+            <div class="mt-5 pt-5 border-t border-slate-200 grid grid-cols-2 gap-2 text-sm">
+              <div>
+                <p class="text-xs text-slate-500">Orders</p>
+                <p class="font-semibold text-slate-900">${getOrdersForUser(user.email).length}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Cart items</p>
+                <p class="font-semibold text-slate-900">${getCartItemCount()}</p>
+              </div>
+            </div>
+            <button id="logout-btn" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white text-rose-600 text-sm font-medium ring-1 ring-rose-200 hover:bg-rose-50">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              Log out
+            </button>
+          </aside>
+
+          <!-- RIGHT: editable form + recent orders -->
+          <section class="lg:col-span-2 space-y-6">
+
+            <form id="profile-form" class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6">
+              <h2 class="font-semibold text-slate-900">Edit profile</h2>
+              <p class="mt-1 text-sm text-slate-500">These details prefill your next checkout.</p>
+              <div class="mt-5 grid grid-cols-2 gap-4">
+                <label class="col-span-2">
+                  <span class="block text-sm font-medium text-slate-700 mb-1">Full name</span>
+                  <input name="name" value="${user.name || ''}"
+                    class="w-full rounded-lg ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </label>
+                <label>
+                  <span class="block text-sm font-medium text-slate-700 mb-1">Email</span>
+                  <input name="email" type="email" value="${user.email}" required
+                    class="w-full rounded-lg ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </label>
+                <label>
+                  <span class="block text-sm font-medium text-slate-700 mb-1">Phone</span>
+                  <input name="phone" type="tel" value="${user.phone || ''}" placeholder="+1 555 012 3456"
+                    class="w-full rounded-lg ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </label>
+                <label class="col-span-2">
+                  <span class="block text-sm font-medium text-slate-700 mb-1">Shipping address</span>
+                  <input name="address" value="${user.address || ''}" placeholder="123 Main St, Brooklyn, NY 11201"
+                    class="w-full rounded-lg ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </label>
+              </div>
+              <div class="mt-5 flex items-center justify-end gap-2">
+                <button type="reset" class="px-4 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm">
+                  Save changes
+                </button>
+              </div>
+            </form>
+
+            <!-- Recent orders summary -->
+            <div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-semibold text-slate-900">Recent orders</h2>
+                <a href="orders.html" class="text-sm text-indigo-600 hover:underline">View all →</a>
+              </div>
+              ${recentOrders.length === 0 ? `
+                <p class="text-sm text-slate-500 py-6 text-center">No orders yet.</p>
+              ` : `
+                <ul class="divide-y divide-slate-100">
+                  ${recentOrders.map((o) => `
+                    <li class="py-3 flex items-center justify-between gap-4">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium text-slate-900">${o.id}</p>
+                        <p class="text-xs text-slate-500">${new Date(o.date).toLocaleDateString()} · ${o.items.length} item${o.items.length === 1 ? '' : 's'}</p>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-semibold text-slate-900">${formatPrice(o.total)}</p>
+                        <p class="text-xs text-slate-500">${o.status}</p>
+                      </div>
+                    </li>`).join('')}
+                </ul>
+              `}
+            </div>
+          </section>
+        </div>`;
+
+      // Wire up form + logout.
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target));
+        setCurrentUser(data);
+        showSavedToast();
+        renderProfile();
+      });
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        logout();
+        window.location.href = 'index.html';
+      });
+    }
+
+    let toastTimer;
+    function showSavedToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 200);
+      }, 1500);
+    }
+
+    loadLayout().then(renderProfile);
+  </script>
+</body>
+</html>

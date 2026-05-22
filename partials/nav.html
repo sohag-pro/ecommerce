@@ -1,0 +1,90 @@
+<!-- ============================================================
+     partials/nav.html
+     -----------------------------------------------------------
+     Shared top nav. Loaded by js/layout.js into <div id="nav-slot">
+     on every page. Tailwind classes only — no external CSS.
+     ============================================================ -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 gap-4">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white">
+          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v4H3V4zm0 6h14v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zm4 2a1 1 0 100 2h6a1 1 0 100-2H7z"/></svg>
+        </span>
+        <span class="font-semibold text-slate-900 tracking-tight">Gadgetly</span>
+      </a>
+
+      <!-- Search (desktop) -->
+      <form data-search-form class="hidden md:flex flex-1 max-w-md relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 3 3"/></svg>
+        </span>
+        <input
+          name="q"
+          type="search"
+          placeholder="Search products…"
+          class="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-100 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+        />
+      </form>
+
+      <!-- Right side -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <!-- Primary links (desktop) -->
+        <nav class="hidden md:flex items-center gap-1 mr-2 text-sm font-medium">
+          <a href="index.html" data-nav-link="index.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">Shop</a>
+          <a href="orders.html" data-nav-link="orders.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">Orders</a>
+          <a href="admin.html" data-nav-link="admin.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">Admin</a>
+        </nav>
+
+        <!-- Cart -->
+        <a href="cart.html" class="relative inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="Cart">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span data-cart-badge class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-semibold flex items-center justify-center">0</span>
+        </a>
+
+        <!-- Auth: signed out -->
+        <a data-auth-signed-out href="login.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-100">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Sign in
+        </a>
+
+        <!-- Auth: signed in (dropdown) -->
+        <div data-auth-signed-in class="hidden relative">
+          <button data-profile-btn class="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full hover:bg-slate-100">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold" data-auth-initial>?</span>
+            <span class="hidden sm:inline text-sm font-medium text-slate-700 max-w-[140px] truncate" data-auth-email>—</span>
+          </button>
+          <div data-profile-menu class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-md ring-1 ring-slate-200 py-1 text-sm">
+            <a href="profile.html" class="block px-3 py-2 text-slate-700 hover:bg-slate-50">Profile</a>
+            <a href="orders.html" class="block px-3 py-2 text-slate-700 hover:bg-slate-50">My orders</a>
+            <a href="admin.html" class="block px-3 py-2 text-slate-700 hover:bg-slate-50">Admin</a>
+            <div class="my-1 border-t border-slate-100"></div>
+            <a href="#" data-logout class="block px-3 py-2 text-rose-600 hover:bg-rose-50">Log out</a>
+          </div>
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button data-mobile-toggle class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="Menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div data-mobile-menu class="hidden md:hidden pb-4 space-y-2">
+      <form data-search-form class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 3 3"/></svg>
+        </span>
+        <input name="q" type="search" placeholder="Search products…" class="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </form>
+      <div class="grid grid-cols-3 gap-1 text-sm font-medium">
+        <a href="index.html" class="px-3 py-2 rounded-lg text-center text-slate-600 hover:bg-slate-100">Shop</a>
+        <a href="orders.html" class="px-3 py-2 rounded-lg text-center text-slate-600 hover:bg-slate-100">Orders</a>
+        <a href="admin.html" class="px-3 py-2 rounded-lg text-center text-slate-600 hover:bg-slate-100">Admin</a>
+      </div>
+    </div>
+  </div>
+</header>

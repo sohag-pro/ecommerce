@@ -1,0 +1,57 @@
+<!-- ============================================================
+     partials/footer.html
+     -----------------------------------------------------------
+     Shared site footer. Loaded by js/layout.js into
+     <div id="footer-slot"> on every page.
+     ============================================================ -->
+<footer class="mt-24 border-t border-slate-200 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+
+      <div class="col-span-2 md:col-span-1">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v4H3V4zm0 6h14v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zm4 2a1 1 0 100 2h6a1 1 0 100-2H7z"/></svg>
+          </span>
+          <span class="font-semibold text-slate-900">Gadgetly</span>
+        </div>
+        <p class="text-slate-500 leading-relaxed">A teaching ecommerce demo. Everything you see is fake — perfect for learning how the pieces fit together.</p>
+      </div>
+
+      <div>
+        <h4 class="font-semibold text-slate-900 mb-3">Shop</h4>
+        <ul class="space-y-2 text-slate-600">
+          <li><a href="index.html" class="hover:text-slate-900">All products</a></li>
+          <li><a href="index.html?q=audio" class="hover:text-slate-900">Audio</a></li>
+          <li><a href="index.html?q=peripherals" class="hover:text-slate-900">Peripherals</a></li>
+          <li><a href="index.html?q=wearables" class="hover:text-slate-900">Wearables</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-semibold text-slate-900 mb-3">Account</h4>
+        <ul class="space-y-2 text-slate-600">
+          <li><a href="login.html" class="hover:text-slate-900">Sign in</a></li>
+          <li><a href="register.html" class="hover:text-slate-900">Create account</a></li>
+          <li><a href="orders.html" class="hover:text-slate-900">Order history</a></li>
+          <li><a href="profile.html" class="hover:text-slate-900">Profile</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-semibold text-slate-900 mb-3">About</h4>
+        <ul class="space-y-2 text-slate-600">
+          <li><a href="#" class="hover:text-slate-900">README</a></li>
+          <li><a href="admin.html" class="hover:text-slate-900">Admin portal</a></li>
+          <li><a href="#" class="hover:text-slate-900">GitHub</a></li>
+          <li><a href="#" class="hover:text-slate-900">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-between text-xs text-slate-500">
+      <p>© 2026 Gadgetly. Demo project — not a real store.</p>
+      <p>Built with Tailwind + vanilla JS.</p>
+    </div>
+  </div>
+</footer>

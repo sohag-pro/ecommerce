@@ -1,0 +1,99 @@
+<!doctype html>
+<!--
+  login.html
+  ----------------------------------------------------------------
+  Fake login. No password validation — typing any email "logs you in".
+  Reads:  nothing
+  Writes: localStorage.currentUser
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — Gadgetly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <div id="nav-slot"></div>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 lg:py-20 grid lg:grid-cols-2 gap-12 items-center">
+    <!-- Marketing column -->
+    <div class="hidden lg:block">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">Demo mode</span>
+      <h1 class="mt-4 text-4xl font-semibold tracking-tight text-slate-900 text-balance">Welcome back to Gadgetly.</h1>
+      <p class="mt-4 text-slate-600 leading-relaxed text-pretty">
+        Sign in to view your orders, save your shipping address, and pick up where you left off. This is a teaching demo — any email works, no password required.
+      </p>
+      <ul class="mt-8 space-y-3 text-sm text-slate-600">
+        <li class="flex items-center gap-2"><span class="text-indigo-600">✓</span>Faster checkout</li>
+        <li class="flex items-center gap-2"><span class="text-indigo-600">✓</span>Order history</li>
+        <li class="flex items-center gap-2"><span class="text-indigo-600">✓</span>Saved profile</li>
+      </ul>
+    </div>
+
+    <!-- Form column -->
+    <div class="w-full max-w-md mx-auto lg:mx-0">
+      <div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6 sm:p-8">
+        <h2 class="text-2xl font-semibold text-slate-900">Sign in</h2>
+        <p class="mt-1 text-sm text-slate-500">Enter any email — passwords aren't checked in this demo.</p>
+
+        <form id="login-form" class="mt-6 space-y-4">
+          <label class="block">
+            <span class="block text-sm font-medium text-slate-700 mb-1">Email</span>
+            <input required type="email" name="email" placeholder="you@example.com"
+              class="w-full rounded-lg ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </label>
+          <label class="block">
+            <span class="flex items-center justify-between text-sm font-medium text-slate-700 mb-1">
+              Password
+              <a href="#" class="text-xs font-normal text-indigo-600 hover:underline">Forgot?</a>
+            </span>
+            <input type="password" name="password" placeholder="••••••••" disabled
+              class="w-full rounded-lg ring-1 ring-slate-200 bg-slate-50 px-3 py-2.5 text-sm placeholder-slate-400 cursor-not-allowed" />
+            <p class="mt-1 text-xs text-slate-400">Disabled for the demo.</p>
+          </label>
+          <button type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition">
+            Sign in
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <div class="mt-6 relative">
+          <div class="absolute inset-0 flex items-center"><span class="w-full border-t border-slate-200"></span></div>
+          <span class="relative bg-white px-2 text-xs text-slate-500 left-1/2 -translate-x-1/2 inline-block">or</span>
+        </div>
+
+        <button class="mt-5 w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-700 text-sm font-medium ring-1 ring-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v3.2h5.35c-.55 2.95-3.05 4.55-5.35 4.55a6 6 0 1 1 4-10.45l2.3-2.3A9.2 9.2 0 1 0 12 21.2c5.3 0 8.85-3.7 8.85-8.9 0-.45-.05-.85-.15-1.2z"/></svg>
+          Continue with Google
+        </button>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+          New to Gadgetly?
+          <a href="register.html" class="font-medium text-indigo-600 hover:underline">Create an account</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      if (!email) return;
+      setCurrentUser({ email });
+      window.location.href = 'profile.html';
+    });
+    loadLayout();
+  </script>
+</body>
+</html>

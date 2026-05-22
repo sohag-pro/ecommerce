@@ -1,0 +1,299 @@
+<!doctype html>
+<!--
+  index.html
+  ----------------------------------------------------------------
+  Home page + product listing.
+  - Hero banner (static marketing copy)
+  - Search/filter bar (live, against the product name + category)
+  - Responsive grid of all 6 products
+  Reads:  products.js (PRODUCTS array)
+  Writes: localStorage.cart (when "Add to cart" is clicked)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gadgetly — Modern gadgets, sensible prices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Shared nav, injected at runtime -->
+  <div id="nav-slot"></div>
+
+  <main>
+    <!-- Hero -->
+    <section class="border-b border-slate-200 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 items-center">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            New arrivals — Spring 2026
+          </span>
+          <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-900 text-balance">
+            Gear that <span class="text-indigo-600">actually</span> works the way you do.
+          </h1>
+          <p class="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl text-pretty">
+            Six carefully picked gadgets — audio, peripherals, wearables. No filler. Free shipping over $50, 30-day returns, two-year warranty.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#products" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-medium shadow-sm hover:bg-indigo-700 transition">
+              Shop the catalog
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#features" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-slate-700 font-medium ring-1 ring-slate-200 hover:bg-slate-50 transition">
+              Learn more
+            </a>
+          </div>
+          <dl class="mt-10 grid grid-cols-3 gap-6 max-w-md">
+            <div>
+              <dt class="text-xs text-slate-500">Customer rating</dt>
+              <dd class="mt-1 text-2xl font-semibold text-slate-900">4.6<span class="text-slate-400 text-base">/5</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Orders shipped</dt>
+              <dd class="mt-1 text-2xl font-semibold text-slate-900">120k+</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Warranty</dt>
+              <dd class="mt-1 text-2xl font-semibold text-slate-900">2 yrs</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Hero visual: stacked product cards -->
+        <div class="relative h-[420px] sm:h-[480px] hidden lg:block">
+          <div class="absolute inset-0">
+            <div class="absolute right-0 top-4 w-72 rotate-3 rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-200">
+              <div class="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <img src="https://placehold.co/600x400?text=Headphones" alt="" class="w-full h-full object-cover" />
+              </div>
+              <div class="mt-3 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-slate-900">Headphones</p>
+                  <p class="text-xs text-slate-500">$199</p>
+                </div>
+                <span class="text-xs font-medium text-emerald-600">In stock</span>
+              </div>
+            </div>
+            <div class="absolute left-2 top-32 w-64 -rotate-2 rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-200">
+              <div class="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <img src="https://placehold.co/600x400?text=Keyboard" alt="" class="w-full h-full object-cover" />
+              </div>
+              <div class="mt-3 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-slate-900">Mechanical Keyboard</p>
+                  <p class="text-xs text-slate-500">$129</p>
+                </div>
+                <span class="text-xs font-medium text-emerald-600">In stock</span>
+              </div>
+            </div>
+            <div class="absolute right-8 bottom-2 w-60 rotate-1 rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-200">
+              <div class="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <img src="https://placehold.co/600x400?text=Watch" alt="" class="w-full h-full object-cover" />
+              </div>
+              <div class="mt-3 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-slate-900">Fitness Watch</p>
+                  <p class="text-xs text-slate-500">$149</p>
+                </div>
+                <span class="text-xs font-medium text-emerald-600">In stock</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature strip -->
+    <section id="features" class="border-b border-slate-200 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h10v11"/><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Free shipping</p>
+            <p class="text-xs text-slate-500">On orders over $50</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/></svg>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">30-day returns</p>
+            <p class="text-xs text-slate-500">No questions asked</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">2-year warranty</p>
+            <p class="text-xs text-slate-500">Covered, end-to-end</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Human support</p>
+            <p class="text-xs text-slate-500">Replies in &lt; 4 hours</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product grid -->
+    <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">All products</h2>
+          <p class="mt-1 text-slate-500" id="product-count">Loading…</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-slate-500" for="sort">Sort by</label>
+          <select id="sort" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="empty-state" class="hidden text-center py-16 rounded-2xl bg-white ring-1 ring-slate-200">
+        <p class="text-slate-500">No products match your search.</p>
+        <a href="index.html" class="mt-3 inline-block text-indigo-600 text-sm font-medium hover:underline">Clear filters</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared footer, injected at runtime -->
+  <div id="footer-slot"></div>
+
+  <!-- "Added to cart" toast -->
+  <div id="toast" class="fixed bottom-6 right-6 hidden translate-y-2 opacity-0 transition-all duration-200 z-50">
+    <div class="bg-slate-900 text-white text-sm rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">
+      <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span id="toast-msg">Added to cart</span>
+    </div>
+  </div>
+
+  <!-- Shared modules in order: data -> cart -> auth -> layout -->
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/layout.js"></script>
+
+  <script>
+    // ----- Page-specific JS -----------------------------------
+
+    /** Render one product card. */
+    function renderProductCard(p) {
+      return `
+        <article class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+          <a href="product.html?id=${p.id}" class="block aspect-[4/3] overflow-hidden bg-slate-100">
+            <img src="${p.image}" alt="${p.name}" loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-[1.02] transition" />
+          </a>
+          <div class="p-5 flex-1 flex flex-col">
+            <p class="text-xs font-medium uppercase tracking-wide text-indigo-600">${p.category}</p>
+            <h3 class="mt-1 font-medium text-slate-900 leading-snug">
+              <a href="product.html?id=${p.id}" class="hover:text-indigo-700">${p.name}</a>
+            </h3>
+            <div class="mt-2">${renderStars(p.rating)}</div>
+            <div class="mt-auto pt-4 flex items-center justify-between">
+              <span class="text-lg font-semibold text-slate-900">${formatPrice(p.price)}</span>
+              <button
+                data-add-id="${p.id}"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-indigo-600 transition"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Add
+              </button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    /** Filter helpers (search + sort). */
+    function filterProducts(products, query) {
+      if (!query) return products;
+      const q = query.toLowerCase();
+      return products.filter((p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    }
+    function sortProducts(products, mode) {
+      const list = products.slice();
+      switch (mode) {
+        case 'price-asc':  return list.sort((a, b) => a.price - b.price);
+        case 'price-desc': return list.sort((a, b) => b.price - a.price);
+        case 'rating':     return list.sort((a, b) => b.rating - a.rating);
+        default:           return list; // featured = source order
+      }
+    }
+
+    /** Render the entire grid based on current URL + sort state. */
+    function renderGrid() {
+      const params = new URLSearchParams(location.search);
+      const q = params.get('q') || '';
+      const sortMode = document.getElementById('sort').value;
+      const all = getAllProducts();
+      const filtered = sortProducts(filterProducts(all, q), sortMode);
+
+      document.getElementById('product-count').textContent =
+        filtered.length === all.length
+          ? `Showing all ${all.length} products`
+          : `${filtered.length} of ${all.length} products${q ? ` matching "${q}"` : ''}`;
+
+      const grid = document.getElementById('product-grid');
+      const empty = document.getElementById('empty-state');
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(renderProductCard).join('');
+      }
+
+      // Wire up the "Add" buttons.
+      grid.querySelectorAll('[data-add-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-add-id'));
+          addToCart(id, 1);
+          updateCartBadge();
+          showToast(`Added to cart`);
+        });
+      });
+    }
+
+    /** Tiny toast (no library). */
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 200);
+      }, 1800);
+    }
+
+    // ----- Boot -----------------------------------------------
+    loadLayout().then(renderGrid);
+    document.getElementById('sort').addEventListener('change', renderGrid);
+  </script>
+</body>
+</html>

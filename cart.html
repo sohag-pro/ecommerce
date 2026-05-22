@@ -1,0 +1,177 @@
+<!doctype html>
+<!--
+  cart.html
+  ----------------------------------------------------------------
+  Shopping cart. Pure read from localStorage.cart.
+  - Editable quantity input per line
+  - Remove button per line
+  - Sticky order summary card (subtotal, 10% tax, $5 shipping)
+  - "Proceed to checkout" goes to checkout.html
+  Reads:  localStorage.cart, products.js
+  Writes: localStorage.cart (qty edits, removes)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart — Gadgetly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div id="nav-slot"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Your cart</h1>
+    <p class="mt-1 text-slate-500" id="cart-subtitle">Loading…</p>
+
+    <div id="cart-shell" class="mt-8"></div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/layout.js"></script>
+
+  <script>
+    /** Empty-cart view. */
+    function renderEmpty() {
+      document.getElementById('cart-subtitle').textContent = 'Your cart is empty.';
+      document.getElementById('cart-shell').innerHTML = `
+        <div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm py-20 text-center">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-500 mb-4">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </span>
+          <p class="font-medium text-slate-900">Nothing here yet</p>
+          <p class="mt-1 text-sm text-slate-500">Add a product to get started.</p>
+          <a href="index.html" class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700">
+            Browse products
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>`;
+    }
+
+    /** Render the full cart: table on the left, summary card on the right. */
+    function renderCart() {
+      const lines = getCartLines();
+      if (lines.length === 0) {
+        renderEmpty();
+        return;
+      }
+      const totals = getCartTotals();
+      document.getElementById('cart-subtitle').textContent =
+        `${getCartItemCount()} item${getCartItemCount() === 1 ? '' : 's'} in your bag.`;
+
+      document.getElementById('cart-shell').innerHTML = `
+        <div class="grid lg:grid-cols-3 gap-6 items-start">
+          <!-- Line items -->
+          <section class="lg:col-span-2 rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm overflow-hidden">
+            <!-- Table header (hidden on mobile) -->
+            <div class="hidden sm:grid grid-cols-12 px-6 py-3 bg-slate-50 border-b border-slate-200 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <div class="col-span-6">Product</div>
+              <div class="col-span-2 text-center">Quantity</div>
+              <div class="col-span-2 text-right">Price</div>
+              <div class="col-span-2 text-right">Subtotal</div>
+            </div>
+            <ul class="divide-y divide-slate-200">
+              ${lines.map(renderCartLine).join('')}
+            </ul>
+          </section>
+
+          <!-- Order summary -->
+          <aside class="lg:sticky lg:top-24 rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-6">
+            <h2 class="font-semibold text-slate-900">Order summary</h2>
+            <dl class="mt-4 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Subtotal</dt>
+                <dd class="font-medium text-slate-900">${formatPrice(totals.subtotal)}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Tax (10%)</dt>
+                <dd class="font-medium text-slate-900">${formatPrice(totals.tax)}</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-slate-500">Shipping</dt>
+                <dd class="font-medium text-slate-900">${formatPrice(totals.shipping)}</dd>
+              </div>
+            </dl>
+            <div class="mt-4 pt-4 border-t border-slate-200 flex justify-between items-baseline">
+              <span class="font-semibold text-slate-900">Total</span>
+              <span class="text-2xl font-semibold text-slate-900">${formatPrice(totals.total)}</span>
+            </div>
+            <a href="checkout.html" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm transition">
+              Proceed to checkout
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="index.html" class="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-700 text-sm font-medium ring-1 ring-slate-200 hover:bg-slate-50">
+              Continue shopping
+            </a>
+            <p class="mt-4 text-xs text-slate-500 text-center">Shipping calculated at a flat $5 for demo purposes. Real shipping rates would come from a carrier API.</p>
+          </aside>
+        </div>`;
+
+      // Wire up qty edits + removes.
+      document.querySelectorAll('[data-qty]').forEach((input) => {
+        input.addEventListener('change', () => {
+          const id = Number(input.dataset.qty);
+          const qty = Math.max(0, Number(input.value) || 0);
+          updateCartQty(id, qty);
+          renderCart();
+          updateCartBadge();
+        });
+      });
+      document.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          removeFromCart(Number(btn.dataset.remove));
+          renderCart();
+          updateCartBadge();
+        });
+      });
+    }
+
+    /** One row in the line-items list (responsive: stacks on mobile). */
+    function renderCartLine(line) {
+      const p = line.product;
+      return `
+        <li class="grid grid-cols-12 gap-4 p-4 sm:p-6 items-center">
+          <!-- Image + name -->
+          <div class="col-span-12 sm:col-span-6 flex items-center gap-4">
+            <a href="product.html?id=${p.id}" class="block w-20 h-20 rounded-lg bg-slate-100 overflow-hidden ring-1 ring-slate-200 shrink-0">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" />
+            </a>
+            <div class="min-w-0">
+              <p class="text-xs uppercase tracking-wide text-indigo-600 font-medium">${p.category}</p>
+              <a href="product.html?id=${p.id}" class="font-medium text-slate-900 hover:text-indigo-700 leading-snug block">${p.name}</a>
+              <button data-remove="${p.id}" class="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-rose-600">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                Remove
+              </button>
+            </div>
+          </div>
+          <!-- Qty -->
+          <div class="col-span-4 sm:col-span-2 sm:text-center">
+            <label class="sm:hidden text-xs text-slate-500 block mb-1">Qty</label>
+            <input
+              type="number" min="0" value="${line.qty}" data-qty="${p.id}"
+              class="w-16 sm:w-14 text-center rounded-lg ring-1 ring-slate-200 bg-white py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <!-- Unit price -->
+          <div class="col-span-4 sm:col-span-2 sm:text-right">
+            <p class="sm:hidden text-xs text-slate-500">Price</p>
+            <p class="text-sm text-slate-600">${formatPrice(p.price)}</p>
+          </div>
+          <!-- Line subtotal -->
+          <div class="col-span-4 sm:col-span-2 sm:text-right">
+            <p class="sm:hidden text-xs text-slate-500">Subtotal</p>
+            <p class="font-semibold text-slate-900">${formatPrice(line.lineTotal)}</p>
+          </div>
+        </li>`;
+    }
+
+    loadLayout().then(renderCart);
+  </script>
+</body>
+</html>
