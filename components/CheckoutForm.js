@@ -17,9 +17,16 @@ export default function CheckoutForm() {
   const [card, setCard] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    fetch('/api/products', { cache: 'no-store' }).then((r) => r.json()).then(setProducts);
+    fetch('/api/products', { cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw new Error('fetch_products_failed');
+        return r.json();
+      })
+      .then(setProducts)
+      .catch(() => setLoadError(true));
     setCart(getCart());
     const u = getCurrentUser();
     if (u) {
@@ -29,6 +36,7 @@ export default function CheckoutForm() {
     }
   }, []);
 
+  if (loadError) return <p className="text-red-600">Could not load products.</p>;
   if (!products) return <p className="text-slate-500">Loading...</p>;
 
   const lines = cart

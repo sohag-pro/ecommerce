@@ -9,7 +9,10 @@ export default function Dashboard() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    fetch('/api/products', { cache: 'no-store' }).then((r) => r.json()).then(setProducts);
+    fetch('/api/products', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then(setProducts)
+      .catch(() => {});
     fetchOrders().then(setOrders).catch(() => {});
   }, []);
 

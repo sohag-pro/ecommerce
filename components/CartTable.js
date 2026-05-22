@@ -8,11 +8,16 @@ import { formatCurrency } from '@/lib/format';
 export default function CartTable() {
   const [products, setProducts] = useState(null);
   const [cart, setCart] = useState([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     fetch('/api/products', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then(setProducts);
+      .then((r) => {
+        if (!r.ok) throw new Error('fetch_products_failed');
+        return r.json();
+      })
+      .then(setProducts)
+      .catch(() => setLoadError(true));
   }, []);
 
   useEffect(() => {
@@ -22,6 +27,7 @@ export default function CartTable() {
     return () => window.removeEventListener('cart:changed', refresh);
   }, []);
 
+  if (loadError) return <p className="text-red-600">Could not load products.</p>;
   if (!products) return <p className="text-slate-500">Loading...</p>;
 
   const lines = cart

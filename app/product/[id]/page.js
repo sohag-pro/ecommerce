@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProductById } from '@/lib/db';
 import { formatCurrency } from '@/lib/format';
 import AddToCartButton from '@/components/AddToCartButton';
+import BuyNowButton from '@/components/BuyNowButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +23,7 @@ export default async function ProductPage({ params }) {
           <div className="mt-2 text-sm text-slate-500">In stock: {product.stock} &middot; Rating: {product.rating}</div>
           <div className="mt-6 flex gap-3">
             <AddToCartButton id={product.id} />
-            <Link href="/checkout" className="px-4 py-2 rounded-md bg-slate-900 text-white text-sm font-medium hover:bg-slate-700">
-              Buy now
-            </Link>
+            <BuyNowButton id={product.id} />
           </div>
         </div>
       </div>

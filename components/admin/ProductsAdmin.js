@@ -12,7 +12,10 @@ export default function ProductsAdmin() {
   const [error, setError] = useState('');
 
   function load() {
-    fetch('/api/products', { cache: 'no-store' }).then((r) => r.json()).then(setProducts);
+    fetch('/api/products', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then(setProducts)
+      .catch(() => setError('Could not load products.'));
   }
 
   useEffect(() => { load(); }, []);
